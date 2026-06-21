@@ -1,0 +1,14 @@
+Metadata-Version: 2.4
+Name: marketmind-api
+Version: 0.1.0
+Summary: FastAPI backend for MarketMind
+Requires-Python: >=3.11
+Requires-Dist: fastapi>=0.115
+Requires-Dist: uvicorn[standard]>=0.30
+Requires-Dist: pydantic-settings>=2.6
+Requires-Dist: sqlalchemy>=2.0
+Requires-Dist: psycopg[binary]>=3.2
+Requires-Dist: redis>=5.0
+Requires-Dist: celery>=5.4
+Requires-Dist: python-dotenv>=1.0
+Requires-Dist: websockets>=12.0

@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MarketMind Preview</title>
+    <style>
+      :root {
+        --bg: #07111f;
+        --panel: rgba(10, 18, 34, 0.82);
+        --panel-strong: #0c1730;
+        --line: rgba(141, 179, 255, 0.16);
+        --text: #e7eefc;
+        --muted: #93a7c5;
+        --accent: #54d7ff;
+        --accent-2: #8affc1;
+        --danger: #ff6b8a;
+        --warning: #ffd166;
+        --radius: 22px;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at top left, rgba(84, 215, 255, 0.16), transparent 32%),
+          radial-gradient(circle at 80% 10%, rgba(138, 255, 193, 0.12), transparent 28%),
+          linear-gradient(180deg, #050b15 0%, #07111f 45%, #050b15 100%);
+        overflow-x: hidden;
+      }
+
+      .wrap {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding: 28px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 28px;
+        letter-spacing: 0.04em;
+      }
+
+      .brand p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+
+      .chip {
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: 1.4fr 0.8fr;
+        gap: 18px;
+        margin-bottom: 18px;
+      }
+
+      .panel {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: linear-gradient(180deg, rgba(14, 23, 44, 0.92), rgba(9, 16, 32, 0.92));
+        box-shadow: 0 20px 60px rgba(0,0,0,0.28);
+        overflow: hidden;
+      }
+
+      .hero-main {
+        padding: 28px;
+        min-height: 260px;
+        position: relative;
+      }
+
+      .eyebrow {
+        color: var(--accent);
+        text-transform: uppercase;
+        letter-spacing: 0.32em;
+        font-size: 11px;
+        margin-bottom: 12px;
+      }
+
+      .hero-main h2 {
+        font-size: 48px;
+        line-height: 1.05;
+        margin: 0 0 14px;
+        max-width: 720px;
+      }
+
+      .hero-main p {
+        max-width: 700px;
+        color: var(--muted);
+        line-height: 1.75;
+        font-size: 16px;
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+
+      .stat {
+        padding: 18px;
+        border-radius: 18px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--line);
+      }
+
+      .stat .label { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+      .stat .value { font-size: 28px; font-weight: 700; }
+      .stat .hint { margin-top: 8px; color: var(--muted); font-size: 13px; }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr 1.1fr;
+        gap: 18px;
+      }
+
+      .section {
+        padding: 18px;
+      }
+
+      .section h3 {
+        margin: 0 0 14px;
+        font-size: 18px;
+      }
+
+      .chart {
+        min-height: 320px;
+        position: relative;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.03), transparent),
+          repeating-linear-gradient(
+            to right,
+            rgba(255,255,255,0.02) 0,
+            rgba(255,255,255,0.02) 1px,
+            transparent 1px,
+            transparent 60px
+          ),
+          repeating-linear-gradient(
+            to top,
+            rgba(255,255,255,0.02) 0,
+            rgba(255,255,255,0.02) 1px,
+            transparent 1px,
+            transparent 44px
+          );
+      }
+
+      .candles {
+        position: absolute;
+        inset: 24px;
+        display: flex;
+        align-items: flex-end;
+        gap: 14px;
+      }
+
+      .candle {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: flex-end;
+      }
+
+      .wick {
+        width: 2px;
+        background: rgba(231, 238, 252, 0.55);
+        border-radius: 99px;
+      }
+
+      .body {
+        width: 16px;
+        border-radius: 7px;
+        margin-top: -2px;
+      }
+
+      .green .body { background: linear-gradient(180deg, #98ffd0, #15d98c); }
+      .red .body { background: linear-gradient(180deg, #ff9cb0, #ff5a81); }
+
+      .agent-list { display: grid; gap: 12px; }
+
+      .agent {
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--line);
+      }
+
+      .agent-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+      }
+
+      .agent-name { font-weight: 700; }
+      .badge {
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        background: rgba(84, 215, 255, 0.12);
+        color: var(--accent);
+      }
+
+      .bar {
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.06);
+        overflow: hidden;
+      }
+
+      .fill {
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      }
+
+      .report {
+        display: grid;
+        gap: 12px;
+      }
+
+      .report-card {
+        padding: 14px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255,255,255,0.03);
+      }
+
+      .report-card h4 { margin: 0 0 8px; font-size: 15px; }
+      .report-card p { margin: 0; color: var(--muted); line-height: 1.65; }
+
+      .footer-note {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (max-width: 1100px) {
+        .hero, .grid { grid-template-columns: 1fr; }
+        .hero-main h2 { font-size: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <h1>MarketMind</h1>
+          <p>Understand People, Not Prices.</p>
+        </div>
+        <div class="chips">
+          <div class="chip">Binance</div>
+          <div class="chip">BTCUSDT</div>
+          <div class="chip">ETHUSDT</div>
+          <div class="chip">SOLUSDT</div>
+          <div class="chip">Market Structure MVP</div>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="panel hero-main">
+          <div class="eyebrow">Market Structure Analysis Platform</div>
+          <h2>不预测价格，只解释市场里的人正在做什么。</h2>
+          <p>
+            这个预览页是为了让你马上看到项目的视觉方向。后面接入真实数据后，
+            左侧会变成可交互 K 线，中间显示四个 Agent 的压力评分，右侧显示结构报告。
+          </p>
+          <p class="footer-note">
+            当前目标：先把“看得见的界面”做出来，再逐步替换成真实 Binance 数据和分析结果。
+          </p>
+        </div>
+
+        <div class="panel section">
+          <h3>当前结构</h3>
+          <div class="stats">
+            <div class="stat">
+              <div class="label">趋势追随者</div>
+              <div class="value">78</div>
+              <div class="hint">接力资金活跃</div>
+            </div>
+            <div class="stat">
+              <div class="label">被迫交易</div>
+              <div class="value">84</div>
+              <div class="hint">止损与清算聚集</div>
+            </div>
+            <div class="stat">
+              <div class="label">逆势压力</div>
+              <div class="value">41</div>
+              <div class="hint">均值回归偏弱</div>
+            </div>
+            <div class="stat">
+              <div class="label">场外资金</div>
+              <div class="value">33</div>
+              <div class="hint">等待确认</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="panel section chart">
+          <h3>K 线图预览</h3>
+          <div class="candles">
+            <div class="candle green"><div class="wick" style="height: 180px"></div><div class="body" style="height: 92px"></div></div>
+            <div class="candle red"><div class="wick" style="height: 220px"></div><div class="body" style="height: 68px"></div></div>
+            <div class="candle green"><div class="wick" style="height: 160px"></div><div class="body" style="height: 110px"></div></div>
+            <div class="candle green"><div class="wick" style="height: 240px"></div><div class="body" style="height: 132px"></div></div>
+            <div class="candle red"><div class="wick" style="height: 190px"></div><div class="body" style="height: 76px"></div></div>
+            <div class="candle green"><div class="wick" style="height: 250px"></div><div class="body" style="height: 144px"></div></div>
+            <div class="candle green"><div class="wick" style="height: 210px"></div><div class="body" style="height: 100px"></div></div>
+          </div>
+        </div>
+
+        <div class="panel section">
+          <h3>四个 Agent</h3>
+          <div class="agent-list">
+            <div class="agent">
+              <div class="agent-top">
+                <div class="agent-name">趋势追随者</div>
+                <div class="badge">78 / 100</div>
+              </div>
+              <div class="bar"><div class="fill" style="width:78%"></div></div>
+            </div>
+            <div class="agent">
+              <div class="agent-top">
+                <div class="agent-name">逆势交易者</div>
+                <div class="badge">41 / 100</div>
+              </div>
+              <div class="bar"><div class="fill" style="width:41%"></div></div>
+            </div>
+            <div class="agent">
+              <div class="agent-top">
+                <div class="agent-name">被迫交易者</div>
+                <div class="badge">84 / 100</div>
+              </div>
+              <div class="bar"><div class="fill" style="width:84%"></div></div>
+            </div>
+            <div class="agent">
+              <div class="agent-top">
+                <div class="agent-name">观望资金</div>
+                <div class="badge">33 / 100</div>
+              </div>
+              <div class="bar"><div class="fill" style="width:33%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel section">
+          <h3>结构报告</h3>
+          <div class="report">
+            <div class="report-card">
+              <h4>当前市场结构</h4>
+              <p>趋势追随者占优，空头承压，104500 附近存在密集止损。</p>
+            </div>
+            <div class="report-card">
+              <h4>关键风险</h4>
+              <p>突破后可能触发空头回补，但观望资金参与度不足，需警惕缺乏接力。</p>
+            </div>
+            <div class="report-card">
+              <h4>关键流动性区域</h4>
+              <p>上方突破前高附近、下方止损聚集区、清算热力区。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

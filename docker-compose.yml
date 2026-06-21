@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: marketmind
+      POSTGRES_PASSWORD: marketmind
+      POSTGRES_DB: marketmind
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketmind -d marketmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  init:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://marketmind:marketmind@postgres:5432/marketmind
+      REDIS_URL: redis://redis:6379/0
+      BINANCE_REST_BASE_URL: https://api.binance.com
+      BINANCE_WS_BASE_URL: wss://stream.binance.com:9443
+      BINANCE_FUTURES_WS_BASE_URL: wss://fstream.binance.com
+      ENABLE_BINANCE_STREAMS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: ["python", "-m", "marketmind_api.scripts.setup_local", "--bootstrap-latest"]
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://marketmind:marketmind@postgres:5432/marketmind
+      REDIS_URL: redis://redis:6379/0
+      BINANCE_REST_BASE_URL: https://api.binance.com
+      BINANCE_WS_BASE_URL: wss://stream.binance.com:9443
+      BINANCE_FUTURES_WS_BASE_URL: wss://fstream.binance.com
+      ENABLE_BINANCE_STREAMS: "true"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "8000:8000"
+
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_started
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+
